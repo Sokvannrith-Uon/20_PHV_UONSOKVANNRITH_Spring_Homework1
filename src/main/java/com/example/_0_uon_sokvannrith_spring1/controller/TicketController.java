@@ -1,7 +1,6 @@
 package com.example._0_uon_sokvannrith_spring1.controller;
 
 import com.example._0_uon_sokvannrith_spring1.model.Ticket;
-import jakarta.validation.constraints.Email;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -11,7 +10,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @RestController
 public class TicketController {
     List<Ticket> tickets = new ArrayList<>();
-    AtomicLong atomicLong = new AtomicLong(5L);
+    AtomicLong atomicLong = new AtomicLong(4L);
 
     public TicketController() {
         tickets.add(new Ticket(1L, "Bona", "12-12-2025", "PP", "SR", 12.0, true, "Simple", 12));
@@ -19,18 +18,20 @@ public class TicketController {
         tickets.add(new Ticket(3L, "String", "12-12-2025", "PP", "SR", 12.0, true, "Ultimate", 30));
     }
 
-    @PostMapping()
-    public List<Ticket> creatTicket() {
-        return tickets;
+    @PostMapping("/{Create-ticket}")
+    public Ticket creatTicket(@RequestBody Ticket ticketRe) {
+        Ticket ticket= new Ticket(atomicLong.getAndIncrement(),ticketRe.getPassengerName(),ticketRe.getTravelDate(),ticketRe.getSourceStation(),ticketRe.getDestinationStation(),ticketRe.getPrice(),ticketRe.isPaymentStatus(),ticketRe.getTicketStatus(),ticketRe.getSeatNumber());
+        tickets.add(ticket);
+        return ticket;
     }
 
-    @GetMapping
+    @GetMapping("getall/v1")
     public List<Ticket> getAllTicket() {
         return tickets;
     }
 
-    @GetMapping("/{ticket-id}")
-    public Ticket getTicketId(@PathVariable("ticket-id") Long ticketId) {
+    @GetMapping("/{search-ticket-id}")
+    public Ticket getTicketId(@PathVariable("search-ticket-id") Long ticketId) {
         for (Ticket ticket : tickets) {
             if (ticket.getTicketId().equals(ticketId)) {
                 return ticket;
@@ -39,13 +40,10 @@ public class TicketController {
         return null;
     }
 
-    @DeleteMapping("/{ticket-id}")
-    public void deleteTicketById(@PathVariable("ticket-id") Long ticketId) {
+    @DeleteMapping("/{delete-ticket-id}")
+    public void deleteTicketById(@PathVariable("delete-ticket-id") Long ticketId) {
+                tickets.removeIf(ticket -> ticket.getTicketId().equals(ticketId));
 
-        if (
-                tickets.removeIf(ticket -> ticket.getTicketId().equals(ticketId))) {
-            System.out.println("Delete successfully!");
-        }
     }
     @PutMapping("/{update-ticket-id}")
     public Ticket updateTicketById(@PathVariable("update-ticket-id") long ticketId , @RequestBody Ticket request){
@@ -63,5 +61,15 @@ public class TicketController {
         }
         return null;
     }
+    @GetMapping("/{filterTicket}")
+    public List<Ticket> filterTickets(@RequestParam Ticket status,Ticket travelDate){
+        for(Ticket ticket:tickets){
+            if (ticket.getTicketStatus().equals(status)&&ticket.getTravelDate().equals(travelDate)){
+                tickets.add(ticket);
+            }
+        }
+        return tickets;
+    }
+
 
 }
